@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>用户大厅</title>
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            background: linear-gradient(135deg, #0f172a, #312e81);
+            font-family: "Microsoft YaHei", "PingFang SC", sans-serif;
+        }
+
+        .card {
+            width: 100%;
+            max-width: 440px;
+            background: rgba(255, 255, 255, 0.96);
+            border-radius: 22px;
+            padding: 34px 26px;
+            box-shadow: 0 24px 60px rgba(0, 0, 0, 0.35);
+        }
+
+        .logo {
+            width: 68px;
+            height: 68px;
+            margin: 0 auto 18px;
+            border-radius: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: linear-gradient(135deg, #6366f1, #8b5cf6);
+            color: white;
+            font-size: 34px;
+            font-weight: bold;
+        }
+
+        h1 {
+            margin: 0 0 8px;
+            text-align: center;
+            color: #111827;
+            font-size: 28px;
+        }
+
+        .subtitle {
+            margin: 0 0 28px;
+            text-align: center;
+            color: #6b7280;
+            font-size: 15px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 9px;
+            color: #374151;
+            font-size: 15px;
+            font-weight: bold;
+        }
+
+        input {
+            width: 100%;
+            border: 2px solid #d1d5db;
+            border-radius: 13px;
+            padding: 15px 16px;
+            font-size: 17px;
+            outline: none;
+            transition: border-color 0.2s;
+        }
+
+        input:focus {
+            border-color: #6366f1;
+        }
+
+        button {
+            width: 100%;
+            margin-top: 18px;
+            border: none;
+            border-radius: 13px;
+            padding: 15px;
+            background: linear-gradient(135deg, #6366f1, #8b5cf6);
+            color: white;
+            font-size: 17px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        button:active {
+            transform: scale(0.98);
+        }
+
+        .message {
+            min-height: 24px;
+            margin-top: 15px;
+            text-align: center;
+            font-size: 14px;
+            color: #dc2626;
+        }
+
+        .tip {
+            margin-top: 22px;
+            padding: 14px;
+            border-radius: 12px;
+            background: #f8fafc;
+            color: #64748b;
+            font-size: 13px;
+            line-height: 1.7;
+        }
+    </style>
+</head>
+<body>
+    <div class="card">
+        <div class="logo">L</div>
+        <h1>用户大厅</h1>
+        <p class="subtitle">请输入你的用户，开始身份验证</p>
+
+        <label for="username">用户名</label>
+        <input
+            id="username"
+            type="text"
+            placeholder="请输入你的用户"
+            autocomplete="off"
+        >
+
+        <button id="loginBtn">进入验证</button>
+
+        <div class="message" id="message"></div>
+
+        <div class="tip">
+            普通用户将进入普通验证码页面，管理员将进入管理员验证码页面。
+        </div>
+    </div>
+
+    <script>
+        // 管理员用户名列表
+        const adminUsers = [
+            "admin",
+            "administrator",
+            "CCD-l5l"
+        ];
+
+        const usernameInput = document.getElementById("username");
+        const loginBtn = document.getElementById("loginBtn");
+        const message = document.getElementById("message");
+
+        function generateCode() {
+            return String(Math.floor(100000 + Math.random() * 900000));
+        }
+
+        function getRole(username) {
+            return adminUsers.includes(username.toLowerCase())
+                ? "administrator"
+                : "ordinary";
+        }
+
+        function goToVerifyPage() {
+            const username = usernameInput.value.trim();
+
+            if (!username) {
+                message.textContent = "请输入你的用户";
+                usernameInput.focus();
+                return;
+            }
+
+            message.textContent = "";
+
+            const role = getRole(username);
+            const code = generateCode();
+
+            // 页面显示用的邮箱信息
+            const email = encodeURIComponent(username + "@user.local");
+            const encodedCode = encodeURIComponent(code);
+
+            // 验证码页面所在的 GitHub Pages 地址
+            const baseUrl = "https://CCD-l5l.github.io/普通用户";
+
+            let pageUrl;
+
+            if (role === "administrator") {
+                pageUrl =
+                    baseUrl +
+                    "/Administrator_user/Administrator.html" +
+                    "?email=" + email +
+                    "&code=" + encodedCode;
+            } else {
+                pageUrl =
+                    baseUrl +
+                    "/Ordinary_user.html" +
+                    "?email=" + email +
+                    "&code=" + encodedCode;
+            }
+
+            // 跳转到对应验证码页面
+            window.location.href = pageUrl;
+        }
+
+        loginBtn.addEventListener("click", goToVerifyPage);
+
+        usernameInput.addEventListener("keydown", function (event) {
+            if (event.key === "Enter") {
+                goToVerifyPage();
+            }
+        });
+    </script>
+</body>
+</html>
